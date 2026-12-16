@@ -134,6 +134,22 @@ kbd{font:700 .91em var(--cond);display:inline-block;border:1px solid #a8b7cf;bac
 .splits b{color:var(--good)}.splits .slower{color:#ffa78e}
 .result-stats{padding:1em 0 1.68em;color:var(--dim);font-size:.9em;letter-spacing:.086em;border-top:1px solid #304162}
 #results .actions{justify-content:space-between}
+.post{display:flex;flex-wrap:wrap;align-items:center;gap:.5em .9em;margin:0 0 1.5em;padding:.8em 1em;background:#152a50;font:700 1.05em/1.2 var(--cond);text-transform:uppercase;letter-spacing:.06em}
+.post label,.post strong{flex:1}
+.post input{width:4.1em;padding:.12em 0 .16em .12em;font:italic 800 1.5em/1 var(--cond);letter-spacing:.12em;text-align:center;text-transform:uppercase;color:var(--gold);background:var(--ink);border:1px solid #5b6f94;border-radius:0;user-select:text;-webkit-user-select:text}
+.post input::placeholder{color:#5b6f94}
+.post input:focus{outline:2px solid var(--gold);outline-offset:1px}
+.post button{padding:.62em .95em .68em;font:italic 800 1.08em/1 var(--cond);letter-spacing:.03em;color:var(--ink);background:var(--gold)}
+.post button:hover{background:#ffe26b}.post button:disabled{opacity:.6}
+.post p{flex-basis:100%;font-size:.92em;letter-spacing:.03em;text-transform:none;color:var(--dim)}
+.post p:empty{display:none}
+#board{min-height:12em}
+#board-list{list-style:none;margin:0;padding:0}
+#board-list li{display:grid;grid-template-columns:2.2em 1fr auto;padding:.3em .5em;border-bottom:1px solid #304162;font:700 1.2em/1.25 var(--cond);letter-spacing:.06em}
+#board-list span:first-child{color:var(--dim)}
+#board-list span:last-child{font-variant-numeric:tabular-nums}
+#board-list .mine{background:var(--gold);color:var(--ink)}#board-list .mine span{color:inherit}
+#board-note{color:var(--dim)}
 #error{position:absolute;left:5%;bottom:3%;width:90%;padding:1em;background:var(--ink);text-align:center;z-index:4}
 @media (max-aspect-ratio:5/4){
   :root{--base:1.21vw;--u:clamp(13px,1.63vw,18px)}
@@ -150,6 +166,7 @@ kbd{font:700 .91em var(--cond);display:inline-block;border:1px solid #a8b7cf;bac
   .location{font-size:.86em;margin-bottom:.62em}
   .strap{font-size:1.06em;margin:.77em 0 1.4em}
   .actions{gap:1.55em}.primary{font-size:1.46em}
+  .menu-content .actions{flex-wrap:wrap;row-gap:.6em}
   .secondary{font-size:1.08em}
 }
 @media (max-width:850px){

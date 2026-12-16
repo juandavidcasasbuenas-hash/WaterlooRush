@@ -6,6 +6,8 @@ import {createWorld} from './world.js'
 import {AudioMix} from './sound.js'
 import {raceNotes} from './annotations.js'
 import {V} from './engine.js'
+import {Recorder,STEP} from './replay.js'
+import {createBoard,online} from './board.js'
 
 const $=id=>document.getElementById(id)
 const read=(key,fallback=null)=>{try{return JSON.parse(localStorage.getItem('rush.'+key))??fallback}catch{return fallback}}
@@ -21,9 +23,10 @@ const buttons=[...document.querySelectorAll('[data-option]')]
 const badges=[...$('tags').children]
 const playedKeys=new Set(),pointers=new Map()
 const tmp=V(),notes=raceNotes($('notes'))
+const board=createBoard({$,read,write,clock})
 let record=read('best.v1'),world,race,paused='',state='menu',oldTime=0,elapsed=0,intro=0,duration=0
 let accumulated=0,toastEnd=0,restarts=0,lastCount,finished=0,frameTime=0,slowTime=0,prepared=false,busy=false
-let focusTarget=null
+let focusTarget=null,inputs=new Recorder()
 function prefs(){
   audio.sync();write('prefs',options)
   document.body.classList.toggle('reduced',options.motion)
@@ -60,18 +63,20 @@ function leavePanel(){
   if(!paused)return
   $('panel').hidden=true;paused='';oldTime=performance.now()
   for(const e of Array.from($('stage').children))e.inert=false
-  if(state!=='menu'){
+  if(state==='count'||state==='play'){
     audio.ctx?.resume().catch(()=>{})
     if(options.captions&&audio.sayNow)$('caption').hidden=false
   }else if(focusTarget&&focusTarget!==document.body)focusTarget.focus({preventScroll:true})
 }
 function panel(type){
-  if(paused||state==='result')return
+  if(paused||state==='result'&&type!=='board')return
   clearKeys();paused=type;focusTarget=document.activeElement
-  $('panel-title').textContent={pause:'Paused',help:'How to play',settings:'Settings'}[type]
-  $('help').hidden=type!=='help';$('options').hidden=type==='help'
+  $('panel-title').textContent={pause:'Paused',help:'How to play',settings:'Settings',board:'Leaderboard'}[type]
+  $('help').hidden=type!=='help';$('options').hidden=type==='help'||type==='board'
+  $('board').hidden=type!=='board'
+  if(type==='board')board.load()
   $('retry').hidden=$('quit').hidden=type!=='pause'
-  $('confirm').firstElementChild.textContent={pause:'Resume',help:'Start race',settings:'Done'}[type]
+  $('confirm').firstElementChild.textContent={pause:'Resume',help:'Start race',settings:'Done',board:'Done'}[type]
   $('panel').hidden=false
   for(const e of Array.from($('stage').children))if(e!==$('panel'))e.inert=true
   $('caption').hidden=true
@@ -100,7 +105,7 @@ function start(){
   try{preload()}catch(e){fail(e);busy=false;return}
   const next=new Race(onEvent)
   next.people.forEach((p,i)=>{p.model=race.people[i].model;p.moving=0})
-  race=next
+  race=next;inputs=new Recorder()
   intro=duration=restarts>0?1.54:2.97
   elapsed=0;accumulated=0;lastCount=null;toastEnd=0;finished=0;slowTime=0;frameTime=0
   $('notice').hidden=true;$('caption').hidden=true
@@ -145,6 +150,7 @@ function finish(){
   $('summary').textContent=r.passes+' close pass'+(r.passes===1?'':'es')+'　 /　 '+r.hits+' bump'+(r.hits===1?'':'s')+'　 /　 '+(2-r.misses)+' clean tap'+(r.misses===1?'':'s')
   if(newPB){record={t:r.t,checks:r.checks,split:r.split};write('best.v1',record)}
   audio.say('finish',win?(newPB?'record win have':'win have'):'lost lose',5)
+  board.offer(inputs.moves)
   finished=performance.now()
 }
 const tagPositions=[]
@@ -215,7 +221,7 @@ function hud(){
 }
 function frame(now){
   requestAnimationFrame(frame)
-  if(paused||state==='menu'){oldTime=now;return}
+  if(paused&&state!=='result'||state==='menu'){oldTime=now;return}
   const dt=clamp((now-oldTime)*.001,0,.25)
   oldTime=now;elapsed+=dt
   if(state==='result'){
@@ -231,7 +237,7 @@ function frame(now){
   if(state==='play'){
     const controls=input()
     accumulated+=run
-    while(accumulated>=1/120&&!race.finished){race.update(1/120,controls);accumulated-=1/120}
+    while(accumulated>=STEP&&!race.finished){inputs.add(controls);race.update(STEP,controls);accumulated-=STEP}
   }
   audio.update(dt,race,state,intro)
   if(state==='result')return
@@ -261,6 +267,8 @@ $('home').onclick=$('quit').onclick=home
 $('confirm').onclick=()=>paused==='help'?start():leavePanel()
 $('settings').onclick=()=>panel('settings')
 $('how').onclick=()=>panel('help')
+$('board-open').hidden=!online
+$('board-open').onclick=$('board-see').onclick=()=>panel('board')
 $('sound').onclick=mute
 $('pause').onclick=()=>panel('pause')
 for(const b of buttons)b.onclick=()=>{const k=b.dataset.option;options[k]=!options[k];prefs()}
@@ -274,6 +282,8 @@ for(const k of document.querySelectorAll('[data-key]')){
 window.addEventListener('keydown',e=>{
   const c=e.code
   if(e.metaKey||e.altKey||e.ctrlKey)return
+  // Letters typed as initials must not trigger the R, M, F and P shortcuts.
+  if(e.target===$('initials')){if(c==='Escape')e.target.blur();return}
   if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(c))e.preventDefault()
   if(e.repeat)return
   if(c==='KeyM'){mute();return}

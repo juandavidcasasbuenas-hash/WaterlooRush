@@ -10,9 +10,7 @@ function uri(f){
   if(!type)throw new Error(f)
   return 'data:'+type+';base64,'+encoded(f)
 }
-const libs=['three','@fontsource/anton','@fontsource/barlow','@fontsource/barlow-condensed']
-const notices=libs.map(n=>n+'\n'+read(join('node_modules',n,'LICENSE'))).join('\n\n')
-writeFileSync('dist/NOTICE.txt',notices)
+const notices=read('dist/NOTICE.txt')
 let clips={}
 for(const dir of ['sound','voice']){
   for(const name of readdirSync('dist/'+dir).filter(n=>n.endsWith('.mp3'))){

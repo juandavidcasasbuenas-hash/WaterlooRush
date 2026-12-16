@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build && node scripts/package.js",
+    "build:web": "vite build && node scripts/notice.js",
+    "build": "npm run build:web && node scripts/package.js",
     "preview": "vite preview",
     "test": "node --test tests/*.test.js"
   },

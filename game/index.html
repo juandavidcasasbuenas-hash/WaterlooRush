@@ -24,6 +24,7 @@
         <div class="actions">
           <button class="primary" id="start"><svg viewBox="0 0 20 24" aria-hidden="true"><path d="M2 1L19 12 2 23Z"/></svg><span>Start race</span></button>
           <button class="secondary" id="how"><span class="info">?</span>How to play</button>
+          <button class="secondary" id="board-open"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 3H17.5V8.5C17.5 12.1 15.2 15 12 15S6.5 12.1 6.5 8.5ZM7 5H2.5C2.5 10 4.3 12 7.5 12M17 5H21.5C21.5 10 19.7 12 16.5 12M12 15V20M7 21H17"/></svg>Leaderboard</button>
         </div>
       </div>
       <div class="record">
@@ -79,6 +80,13 @@
           <div id="margin"></div>
           <div class="splits" id="splits"></div>
           <div class="result-stats" id="summary"></div>
+          <form id="post" class="post" hidden>
+            <label for="initials">Your initials</label>
+            <input id="initials" maxlength="3" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="send" placeholder="AAA" aria-describedby="post-note">
+            <button id="post-send">Post time</button>
+            <p id="post-note" role="status"></p>
+          </form>
+          <div id="posted" class="post" hidden><strong id="posted-text" role="status"></strong><button type="button" id="board-see">See all</button></div>
           <div class="actions"><button id="again" class="primary"><span>Race again</span></button><button class="secondary" id="home">Main menu</button></div>
         </div>
       </div>
@@ -104,6 +112,7 @@
           <button data-option="captions">Subtitles<i></i></button>
           <button data-option="motion">Reduce motion<i></i></button>
         </div>
+        <div id="board"><ol id="board-list"></ol><p id="board-note" role="status"></p></div>
         <div class="actions"><button class="primary" id="confirm"><span>Resume</span></button><button class="secondary" id="retry">Restart</button><button class="secondary" id="quit">Main menu</button></div>
       </div>
     </section>
