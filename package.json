@@ -1,0 +1,19 @@
+{
+  "name": "waterloo-rush",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build && node scripts/package.js",
+    "preview": "vite preview",
+    "test": "node --test tests/*.test.js"
+  },
+  "dependencies": {
+    "three": "0.184.0",
+    "@fontsource/anton": "^5.2.0",
+    "@fontsource/barlow-condensed": "^5.2.0",
+    "@fontsource/barlow": "^5.2.0"
+  },
+  "devDependencies": {"vite": "^8.0.0", "playwright": "^1.60.0"}
+}

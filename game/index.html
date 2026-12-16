@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover,user-scalable=no">
+  <meta name="theme-color" content="#061633">
+  <meta name="description" content="The 07:30 at London Waterloo. A first-person power-walking race from the train to the Tube.">
+  <link rel="icon" href="./icon.svg">
+  <title>Waterloo Rush</title>
+</head>
+<body data-state="menu">
+  <main id="stage">
+    <canvas id="view" aria-label="Waterloo race"></canvas>
+    <div id="shade"></div>
+    <div id="streaks"></div>
+    <div id="hit"></div>
+    <section id="menu" class="screen">
+      <img id="cover" src="./station.webp" alt="" draggable="false">
+      <div class="menu-shade"></div>
+      <div class="menu-content">
+        <div class="location"><svg viewBox="0 0 48 32" aria-hidden="true"><path d="M12 1h9l14 7h11v4H35l-13 7h24v4H22l14 8h-9l-14-8H2v-4h11l13-7H2V8h24z"/></svg>London Waterloo<span></span>07:30</div>
+        <h1 aria-label="Waterloo Rush"><canvas id="wordmark" width="1440" height="963"></canvas></h1>
+        <p class="strap">Beat three commuters to the Tube gates.</p>
+        <div class="actions">
+          <button class="primary" id="start"><svg viewBox="0 0 20 24" aria-hidden="true"><path d="M2 1L19 12 2 23Z"/></svg><span>Start race</span></button>
+          <button class="secondary" id="how"><span class="info">?</span>How to play</button>
+        </div>
+      </div>
+      <div class="record">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 3H17.5V8.5C17.5 12.1 15.2 15 12 15S6.5 12.1 6.5 8.5ZM7 5H2.5C2.5 10 4.3 12 7.5 12M17 5H21.5C21.5 10 19.7 12 16.5 12M12 15V20M7 21H17"/></svg>
+        <span>Personal best</span><b id="best">––:––.––</b>
+      </div>
+    </section>
+    <section id="hud" class="screen" hidden>
+      <div id="race-stats">
+        <div id="place"><b id="pos">4</b><sup id="suffix">th</sup><span>/4</span></div>
+        <div class="stopwatch"><b id="timer">00:00.00</b><span id="delta"></span></div>
+      </div>
+      <div class="route">
+        <div><strong id="area">Platform 9</strong><span id="distance">174 m</span></div>
+        <div class="rail"><i id="progress"></i><span style="left:24.14%"></span><span style="left:62.64%"></span><span style="left:71.26%"></span><b id="dot"></b></div>
+      </div>
+      <canvas id="notes" hidden style="position:absolute;inset:0;width:100%;height:100%"></canvas>
+      <div id="tags"><span>Shaved Head</span><span>Blue Puffer</span><span>The Suit</span></div>
+      <div id="count" hidden></div>
+      <div id="notice" hidden></div>
+      <div id="prompt"></div>
+      <div id="speed">
+        <div class="speed-head"><strong id="energy-label">Stamina</strong><span id="pace"></span></div>
+        <div id="energy"><div></div></div>
+      </div>
+      <div id="touch">
+        <button aria-label="Move left" data-key="ArrowLeft"><svg viewBox="0 0 24 24"><path d="M16 3L6 12L16 21"/></svg></button>
+        <button aria-label="Move right" data-key="ArrowRight"><svg viewBox="0 0 24 24"><path d="M8 3L18 12L8 21"/></svg></button>
+        <button aria-label="Power walk" data-key="Space"><svg viewBox="0 0 26 32"><path d="M15 0L1 19H11L9 32L25 11H15Z"/></svg></button>
+      </div>
+    </section>
+    <div id="caption" hidden></div>
+    <div class="utility">
+      <button type="button" id="sound" aria-label="Mute" title="Mute (M)" class="round">
+        <svg viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M2 8H6L12 3V21L6 16H2Z"/><path class="on" d="M16 8A6 6 0 0 1 16 16M19 4.5A10.5 10.5 0 0 1 19 19.5"/><path class="off" d="M16 9L22 15M16 15L22 9"/></svg>
+      </button>
+      <button type="button" id="settings" aria-label="Settings" title="Settings" class="round">
+        <svg viewBox="0 0 24 24"><path d="M4 5H8M12 5H20M4 12H13M17 12H20M4 19H6M10 19H20"/><circle cx="10" cy="5" r="2.2"/><circle cx="15" cy="12" r="2.2"/><circle cx="8" cy="19" r="2.2"/></svg>
+      </button>
+      <button type="button" id="full" aria-label="Fullscreen" title="Fullscreen (F)" class="round">
+        <svg viewBox="0 0 24 24"><path d="M4 9V4H9M15 4H20V9M20 15V20H15M9 20H4V15"/></svg>
+      </button>
+      <button id="pause" title="Pause (Esc)" aria-label="Pause race" class="round" hidden>
+        <svg viewBox="0 0 24 24"><path stroke-width="4" d="M8 5V19M16 5V19"/></svg>
+      </button>
+    </div>
+    <section id="results" class="layer" hidden>
+      <div class="sheet result">
+        <div class="ticket-head"><span>London Waterloo</span><span>07:30 &nbsp; / &nbsp; Jubilee line</span></div>
+        <div class="ticket-body">
+          <div class="outcome"><h2 id="finish-place"></h2><span id="pb-tag"></span></div>
+          <div class="final-time" id="final-time"></div>
+          <div id="margin"></div>
+          <div class="splits" id="splits"></div>
+          <div class="result-stats" id="summary"></div>
+          <div class="actions"><button id="again" class="primary"><span>Race again</span></button><button class="secondary" id="home">Main menu</button></div>
+        </div>
+      </div>
+    </section>
+    <section id="panel" role="dialog" aria-labelledby="panel-title" aria-modal="true" class="layer" hidden>
+      <div class="sheet modal">
+        <button id="close" class="round" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M5 5L19 19M5 19L19 5"/></svg></button>
+        <h2 id="panel-title"></h2>
+        <div id="help">
+          <p>You walk automatically. Weave through the crowd and reach the Tube gates first.</p>
+          <div class="keys">
+            <div><span><kbd>←</kbd> <kbd>→</kbd> &nbsp;or&nbsp; <kbd>A</kbd> <kbd>D</kbd></span>Steer</div>
+            <div><span>Hold <kbd>Space</kbd></span>Power walk</div>
+            <div><span><kbd>R</kbd> &nbsp;Retry</span><span><kbd>Esc</kbd> &nbsp;Pause</span></div>
+          </div>
+          <p class="swipe">Steer with the arrows. Hold the lightning bolt to power walk.</p>
+          <p><strong>Skim past people</strong> to refill stamina. Release the boost to recover. Bumps slow you down.</p>
+          <p>Pick a <strong>green arrow</strong> to tap through. Stand on the right on the escalator. Watch for the boost at the bottom.</p>
+        </div>
+        <div id="options">
+          <button data-option="voice">MuleToy commentary<i></i></button>
+          <button data-option="music">Music<i></i></button>
+          <button data-option="captions">Subtitles<i></i></button>
+          <button data-option="motion">Reduce motion<i></i></button>
+        </div>
+        <div class="actions"><button class="primary" id="confirm"><span>Resume</span></button><button class="secondary" id="retry">Restart</button><button class="secondary" id="quit">Main menu</button></div>
+      </div>
+    </section>
+    <div id="error" hidden></div>
+  </main>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

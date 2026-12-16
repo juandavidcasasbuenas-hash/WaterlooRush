@@ -1,0 +1,12 @@
+.DS_Store
+MuleToy/
+x-video-*.mp4
+node_modules/
+.work/
+dist/
+.env*
+*.zip
+Waterloo Rush.html
+.vercel/
+# A winning input sequence. Publishing it would hand out a leaderboard time.
+tests/clean-run.json
